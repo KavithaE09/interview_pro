@@ -792,7 +792,12 @@ async function calculateAndFinalizeAttempt(attemptId, submissionType = 'submitte
 
   await pool.query(`
     UPDATE assessment_attempts
-    SET status = ?, submitted_at = UTC_TIMESTAMP(), score = ?
+    SET status = ?,
+        submitted_at = CASE
+          WHEN deadline_at IS NOT NULL THEN LEAST(UTC_TIMESTAMP(), deadline_at)
+          ELSE UTC_TIMESTAMP()
+        END,
+        score = ?
     WHERE id = ?
   `, [submissionType, finalScore, attemptId]);
 
@@ -888,9 +893,13 @@ const getAttemptResult = async (req, res) => {
         asm.description AS assessment_description,
         asm.total_marks,
         asm.passing_marks,
+        asm.duration_minutes,
         asm.allow_view_answers,
         c.category_name,
-        TIMESTAMPDIFF(SECOND, att.started_at, att.submitted_at) AS time_taken_seconds
+        LEAST(
+          GREATEST(0, TIMESTAMPDIFF(SECOND, att.started_at, COALESCE(att.submitted_at, UTC_TIMESTAMP()))),
+          asm.duration_minutes * 60
+        ) AS time_taken_seconds
       FROM assessment_attempts att
       JOIN assessment_assignments ass ON att.assignment_id = ass.id
       JOIN users u ON ass.candidate_id = u.id
@@ -1047,7 +1056,10 @@ const getCandidateHistory = async (req, res) => {
         asm.passing_marks,
         c.category_name,
         (SELECT COUNT(*) FROM questions q WHERE q.assessment_id = asm.id) AS total_questions,
-        TIMESTAMPDIFF(SECOND, att.started_at, att.submitted_at) AS time_taken_seconds
+        LEAST(
+          GREATEST(0, TIMESTAMPDIFF(SECOND, att.started_at, COALESCE(att.submitted_at, UTC_TIMESTAMP()))),
+          asm.duration_minutes * 60
+        ) AS time_taken_seconds
       FROM assessment_attempts att
       JOIN assessment_assignments ass ON att.assignment_id = ass.id
       JOIN assessments asm ON ass.assessment_id = asm.id

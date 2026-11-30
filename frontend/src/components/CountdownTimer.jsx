@@ -3,24 +3,54 @@ import { Clock, AlertTriangle, AlertOctagon } from 'lucide-react';
 import api from '../services/api';
 
 const CountdownTimer = ({ attemptId, initialRemainingSeconds = 0, onExpire, onWarningFiveMin, onWarningOneMin }) => {
-  const [secondsLeft, setSecondsLeft] = useState(initialRemainingSeconds);
+  const [secondsLeft, setSecondsLeft] = useState(Math.max(0, Math.floor(initialRemainingSeconds)));
   const [hasWarnedFiveMin, setHasWarnedFiveMin] = useState(false);
   const [hasWarnedOneMin, setHasWarnedOneMin] = useState(false);
   const [showWarningBanner, setShowWarningBanner] = useState(null); 
   const timerRef = useRef(null);
- 
+  const hasExpiredRef = useRef(false);
+  const onExpireRef = useRef(onExpire);
+  const onWarningFiveMinRef = useRef(onWarningFiveMin);
+  const onWarningOneMinRef = useRef(onWarningOneMin);
+
   useEffect(() => {
-    setSecondsLeft(initialRemainingSeconds);
+    onExpireRef.current = onExpire;
+  }, [onExpire]);
+
+  useEffect(() => {
+    onWarningFiveMinRef.current = onWarningFiveMin;
+  }, [onWarningFiveMin]);
+
+  useEffect(() => {
+    onWarningOneMinRef.current = onWarningOneMin;
+  }, [onWarningOneMin]);
+
+  const triggerExpire = () => {
+    if (hasExpiredRef.current) return;
+    hasExpiredRef.current = true;
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (onExpireRef.current) onExpireRef.current();
+  };
+
+  useEffect(() => {
+    hasExpiredRef.current = false;
+    const initial = Math.max(0, Math.floor(initialRemainingSeconds));
+    setSecondsLeft(initial);
+
+    if (initial <= 0) {
+      triggerExpire();
+      return;
+    }
 
     const syncWithServer = async () => {
       try {
-        if (!attemptId) return;
+        if (!attemptId || hasExpiredRef.current) return;
         const res = await api.get(`/assessments/attempts/${attemptId}/timer`);
         if (res.data.success) {
-          const serverRemaining = res.data.remainingSeconds;
+          const serverRemaining = Math.max(0, Math.floor(res.data.remainingSeconds || 0));
           setSecondsLeft(serverRemaining);
-          if (serverRemaining <= 0) {
-            if (onExpire) onExpire();
+          if (serverRemaining <= 0 || res.data.isExpired) {
+            triggerExpire();
           }
         }
       } catch (err) {
@@ -28,16 +58,18 @@ const CountdownTimer = ({ attemptId, initialRemainingSeconds = 0, onExpire, onWa
       }
     };
 
-    const syncInterval = setInterval(syncWithServer, 30000);
+    const syncInterval = setInterval(syncWithServer, 15000);
     return () => clearInterval(syncInterval);
-  }, [attemptId, initialRemainingSeconds, onExpire]);
+  }, [attemptId, initialRemainingSeconds]);
 
   useEffect(() => {
+    if (hasExpiredRef.current) return;
+
     timerRef.current = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timerRef.current);
-          if (onExpire) onExpire();
+          triggerExpire();
           return 0;
         }
 
@@ -46,13 +78,13 @@ const CountdownTimer = ({ attemptId, initialRemainingSeconds = 0, onExpire, onWa
         if (next <= 300 && next > 298 && !hasWarnedFiveMin) {
           setHasWarnedFiveMin(true);
           setShowWarningBanner('five_min');
-          if (onWarningFiveMin) onWarningFiveMin();
+          if (onWarningFiveMinRef.current) onWarningFiveMinRef.current();
         }
 
         if (next <= 60 && next > 58 && !hasWarnedOneMin) {
           setHasWarnedOneMin(true);
           setShowWarningBanner('one_min');
-          if (onWarningOneMin) onWarningOneMin();
+          if (onWarningOneMinRef.current) onWarningOneMinRef.current();
         }
 
         return next;
@@ -60,7 +92,7 @@ const CountdownTimer = ({ attemptId, initialRemainingSeconds = 0, onExpire, onWa
     }, 1000);
 
     return () => clearInterval(timerRef.current);
-  }, [hasWarnedFiveMin, hasWarnedOneMin, onExpire, onWarningFiveMin, onWarningOneMin]);
+  }, [attemptId, hasWarnedFiveMin, hasWarnedOneMin]);
 
   const formatTime = (totalSeconds) => {
     const s = Math.max(0, Math.floor(totalSeconds));

@@ -44,6 +44,7 @@ const McqInterview = () => {
   const screenStreamRef = useRef(null);
   const tabSwitchWarningsRef = useRef(0);
   const isTerminatedRef = useRef(false);
+  const isExpiringRef = useRef(false);
 
   const requestCameraAccess = async () => {
     setMediaError('');
@@ -445,17 +446,24 @@ const McqInterview = () => {
     }
   };
 
-  const handleTimerExpire = async () => {
+  const handleTimerExpire = useCallback(async () => {
+    if (isExpiringRef.current || isTerminatedRef.current) return;
+    isExpiringRef.current = true;
     try {
       setIsSubmitting(true);
+      setShowConfirmModal(false);
+      setExpiredWarning(true);
+      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       await api.post(`/assessments/attempts/${attemptId}/submit`);
+    } catch (err) {
+      // Backend may have already auto-submitted on deadline check
+    } finally {
       cameraStreamRef.current?.getTracks().forEach(t => t.stop());
       screenStreamRef.current?.getTracks().forEach(t => t.stop());
-      navigate(`/results/${attemptId}`);
-    } catch (err) {
+      setIsSubmitting(false);
       navigate(`/results/${attemptId}`);
     }
-  };
+  }, [attemptId, navigate]);
 
   // ─────────────────────────────────────────────────────────────
   // RENDER: Setup / Permission Phase
@@ -512,7 +520,6 @@ const McqInterview = () => {
               style={{ height: '38px', maxWidth: '150px', objectFit: 'contain' }}
             />
             <div style={{ height: '20px', width: '1px', background: '#e2e8f0' }}></div>
-            <span style={{ fontWeight: 800, fontSize: '1rem', color: '#1e293b' }}>InterviewPro</span>
           </div>
           <span style={{
             display: 'flex', alignItems: 'center', gap: '6px',
@@ -800,7 +807,6 @@ const McqInterview = () => {
               style={{ height: '44px', maxWidth: '180px', objectFit: 'contain' }}
             />
             <div style={{ height: '22px', width: '1px', background: '#fecaca' }}></div>
-            <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#1e293b' }}>InterviewPro</span>
           </div>
           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#ef4444', background: '#fef2f2', border: '1px solid #fecaca', padding: '0.3rem 0.85rem', borderRadius: '999px' }}>
             SESSION TERMINATED

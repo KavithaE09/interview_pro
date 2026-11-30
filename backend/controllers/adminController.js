@@ -663,7 +663,10 @@ const getAllResults = async (req, res) => {
         asm.passing_marks,
         c.category_name,
         (SELECT COUNT(*) FROM questions q WHERE q.assessment_id = asm.id) AS total_questions,
-        TIMESTAMPDIFF(SECOND, att.started_at, att.submitted_at) AS time_taken_seconds
+        LEAST(
+          GREATEST(0, TIMESTAMPDIFF(SECOND, att.started_at, COALESCE(att.submitted_at, UTC_TIMESTAMP()))),
+          asm.duration_minutes * 60
+        ) AS time_taken_seconds
       FROM assessment_attempts att
       JOIN assessment_assignments ass ON att.assignment_id = ass.id
       JOIN users u ON ass.candidate_id = u.id
