@@ -1,4 +1,5 @@
 import React from 'react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const Navbar = ({ assessmentTitle = null, timerComponent = null }) => {
@@ -28,25 +29,92 @@ const Navbar = ({ assessmentTitle = null, timerComponent = null }) => {
             display: none !important;
           }
         }
-        .nav-signout-btn {
-          background: #fff1f2;
-          color: #e11d48;
-          border: 1px solid #fecdd3;
-          border-radius: 999px;
-          padding: 0.4rem 0.95rem;
-          font-size: 0.78rem;
-          font-weight: 700;
+        .nav-user-card {
+          display: flex;
+          align-items: center;
+          gap: 0;
+          background: #ffffff;
+          border: 1.5px solid #e2e8f0;
+          border-radius: 14px;
+          overflow: hidden;
+          box-shadow: 0 1px 4px rgba(15,23,42,0.07);
+          transition: box-shadow 0.18s;
+        }
+        .nav-user-card:hover {
+          box-shadow: 0 3px 10px rgba(15,23,42,0.11);
+        }
+        .nav-user-identity {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          padding: 0.4rem 0.9rem 0.4rem 0.4rem;
+        }
+        .nav-avatar-circle {
+          width: 32px;
+          height: 32px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, #4f46e5 0%, #818cf8 100%);
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 800;
+          font-size: 0.82rem;
+          flex-shrink: 0;
           letter-spacing: 0.01em;
-          cursor: pointer;
-          transition: all 0.18s ease;
+        }
+        .nav-user-texts {
+          display: flex;
+          flex-direction: column;
+          gap: 1px;
+          line-height: 1;
+        }
+        .nav-user-name {
+          font-size: 0.82rem;
+          font-weight: 700;
+          color: #0f172a;
           white-space: nowrap;
         }
-        .nav-signout-btn:hover {
-          background: #ffe4e6;
-          border-color: #fda4af;
-          color: #be123c;
-          transform: translateY(-1px);
-          box-shadow: 0 2px 6px rgba(225, 29, 72, 0.14);
+        .nav-user-role {
+          font-size: 0.65rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: #4f46e5;
+        }
+        .nav-user-role.candidate-role {
+          color: #0891b2;
+        }
+        .nav-divider-vert {
+          width: 1.5px;
+          align-self: stretch;
+          background: #e2e8f0;
+        }
+        .nav-logout-btn {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0 0.9rem;
+          height: 100%;
+          min-height: 46px;
+          background: none;
+          border: none;
+          cursor: pointer;
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: #64748b;
+          transition: all 0.15s ease;
+          white-space: nowrap;
+        }
+        .nav-logout-btn:hover {
+          color: #e11d48;
+          background: #fff1f2;
+        }
+        .nav-logout-btn svg {
+          transition: transform 0.15s;
+        }
+        .nav-logout-btn:hover svg {
+          transform: translateX(2px);
         }
       `}</style>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -73,51 +141,28 @@ const Navbar = ({ assessmentTitle = null, timerComponent = null }) => {
         {timerComponent}
 
         {user && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <div
-              className="navbar-user"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.6rem',
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                borderRadius: '999px',
-                padding: '0.28rem 0.85rem 0.28rem 0.32rem'
-              }}
-            >
-              <div
-                className="user-avatar"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                  boxShadow: '0 2px 6px rgba(79, 70, 229, 0.28)'
-                }}
-              >
+          <div className="nav-user-card">
+            <div className="nav-user-identity">
+              <div className="nav-avatar-circle">
                 {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
               </div>
-              <div className="user-info" style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
-                <span className="user-name" style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
-                  {user.name}
-                </span>
-                <span
-                  className={`user-role-badge ${isAdmin ? 'role-admin' : 'role-candidate'}`}
-                  style={{ fontSize: '0.65rem', padding: '1px 7px', width: 'fit-content', lineHeight: 1.3 }}
-                >
-                  {user.role}
+              <div className="nav-user-texts">
+                <span className="nav-user-name">{user.name}</span>
+                <span className={`nav-user-role ${isAdmin ? '' : 'candidate-role'}`}>
+                  {isAdmin ? 'Admin' : 'Candidate'}
                 </span>
               </div>
             </div>
 
+            <div className="nav-divider-vert" />
+
             <button
               type="button"
               onClick={logout}
-              className="nav-signout-btn"
+              className="nav-logout-btn"
               title="Sign Out"
             >
+              <LogOut size={13} />
               Sign Out
             </button>
           </div>
