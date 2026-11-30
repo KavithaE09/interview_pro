@@ -93,17 +93,13 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!email || !String(email).trim() || !password) {
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
     }
 
-    const emailValidation = validateEmail(email);
-    if (!emailValidation.isValid) {
-      return res.status(400).json({ success: false, message: emailValidation.message });
-    }
-    const emailTrimmed = emailValidation.email;
+    const emailTrimmed = String(email).trim().toLowerCase();
 
-    const [users] = await pool.query('SELECT * FROM users WHERE email = ?', [emailTrimmed]);
+    const [users] = await pool.query('SELECT * FROM users WHERE LOWER(email) = ?', [emailTrimmed]);
 
     if (users.length === 0) {
       return res.status(401).json({ success: false, message: 'Invalid credentials. User not found.' });
@@ -196,18 +192,12 @@ const registerAdmin = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Administrator full name is required.' });
     }
 
-    const emailValidation = validateEmail(email);
-    if (!emailValidation.isValid) {
-      return res.status(400).json({ success: false, message: emailValidation.message });
+    if (!email || !String(email).trim()) {
+      return res.status(400).json({ success: false, message: 'Email address is required.' });
     }
-    const emailTrimmed = emailValidation.email;
+    const emailTrimmed = String(email).trim().toLowerCase();
 
-    // Admin phone validation (optional or if provided must be valid)
-    const phoneValidation = validatePhone(phone, false);
-    if (!phoneValidation.isValid) {
-      return res.status(400).json({ success: false, message: phoneValidation.message });
-    }
-    const validatedPhone = phoneValidation.phone;
+    const validatedPhone = phone && String(phone).trim() ? String(phone).trim() : '';
 
     if (!password || password.length < 6) {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long.' });
@@ -218,7 +208,7 @@ const registerAdmin = async (req, res) => {
     }
 
     // Check for duplicate email
-    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [emailTrimmed]);
+    const [existing] = await pool.query('SELECT id FROM users WHERE LOWER(email) = ?', [emailTrimmed]);
     if (existing.length > 0) {
       return res.status(409).json({ success: false, message: 'An account with this email address already exists. Please sign in.' });
     }

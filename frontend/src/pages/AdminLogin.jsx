@@ -65,20 +65,8 @@ const AdminLogin = () => {
       return;
     }
 
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!regEmail.trim() || !emailRegex.test(regEmail.trim())) {
-      setError('Please provide a valid email address (e.g. admin@company.com).');
-      return;
-    }
-
-    if (!phone.trim()) {
-      setError('Please provide a contact phone number.');
-      return;
-    }
-
-    const cleanPhone = phone.trim().replace(/[\s\-\(\)\.]/g, '').replace(/^(\+91|91(?=\d{10}$)|0(?=\d{10}$))/, '');
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      setError('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
+    if (!regEmail.trim()) {
+      setError('Please enter an admin email address.');
       return;
     }
 
@@ -273,10 +261,10 @@ const AdminLogin = () => {
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <Mail size={18} style={{ position: 'absolute', left: '14px', color: '#94a3b8', pointerEvents: 'none' }} />
                 <input
-                  type="email"
+                  type="text"
                   required
                   autoComplete="off"
-                  placeholder="e.g. admin@example.com"
+                  placeholder="e.g. paidmediamanor@in"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   style={{
@@ -420,9 +408,9 @@ const AdminLogin = () => {
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <Mail size={18} style={{ position: 'absolute', left: '14px', color: '#94a3b8', pointerEvents: 'none' }} />
                 <input
-                  type="email"
+                  type="text"
                   required
-                  placeholder="e.g. sarah.admin@company.com"
+                  placeholder="e.g. paidmediamanor@in"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   style={{
