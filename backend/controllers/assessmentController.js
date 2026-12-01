@@ -2,6 +2,106 @@ const pool = require('../config/db');
 const jwt = require('jsonwebtoken');
 const { validateEmail, validatePhone } = require('../utils/validators');
 
+const STOP_WORDS = new Set([
+  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+  'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'and', 'or',
+  'as', 'it', 'its', 'that', 'this', 'what', 'how', 'why', 'when', 'where',
+  'which', 'who', 'can', 'will', 'do', 'does', 'did', 'has', 'have', 'had'
+]);
+
+function normalizeTextForMatch(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/\s*([/=+\-*×÷%])\s*/g, ' $1 ')
+    .replace(/[^a-z0-9/=+\-*×÷%\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stemToken(word) {
+  if (word.length > 4 && word.endsWith('ies')) return word.slice(0, -3) + 'y';
+  if (word.length > 3 && word.endsWith('es')) return word.slice(0, -2);
+  if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
+  return word;
+}
+
+function extractConceptTokens(str) {
+  return normalizeTextForMatch(str)
+    .split(/[\s/=+\-*×÷%]+/)
+    .map(t => t.trim())
+    .filter(t => t.length >= 2 && !STOP_WORDS.has(t));
+}
+
+function evaluateShortAnswer(rawAnswer, expectedKeywords, questionText, maxMarks) {
+  const marks = Number(maxMarks) || 0;
+  const trimmedKeywords = (expectedKeywords || '').trim();
+  if (!trimmedKeywords) {
+    return { scoreAwarded: marks, matchedKeywords: [] };
+  }
+
+  const normAnswer = normalizeTextForMatch(rawAnswer);
+  const answerTokens = extractConceptTokens(rawAnswer);
+  const answerStems = new Set(answerTokens.map(stemToken));
+
+  const keywordList = trimmedKeywords
+    .split(',')
+    .map(k => k.trim())
+    .filter(Boolean);
+
+  if (keywordList.length > 1) {
+    const matched = [];
+    for (const kw of keywordList) {
+      const normKw = normalizeTextForMatch(kw);
+      if (normKw && normAnswer.includes(normKw)) {
+        matched.push(kw);
+        continue;
+      }
+      const kwTokens = extractConceptTokens(kw);
+      if (kwTokens.length > 0 && kwTokens.every(t => answerStems.has(stemToken(t)))) {
+        matched.push(kw);
+      }
+    }
+    const targetCount = Math.min(3, Math.ceil(keywordList.length * 0.35));
+    const ratio = Math.min(1, matched.length / Math.max(1, targetCount));
+    return {
+      scoreAwarded: Number((ratio * marks).toFixed(1)),
+      matchedKeywords: matched
+    };
+  }
+
+  const singleKw = keywordList[0];
+  const normSingle = normalizeTextForMatch(singleKw);
+  if (normSingle && normAnswer.includes(normSingle)) {
+    return { scoreAwarded: marks, matchedKeywords: [singleKw] };
+  }
+
+  const questionStems = new Set(extractConceptTokens(questionText).map(stemToken));
+  const allKwTokens = extractConceptTokens(singleKw);
+  const nonQuestionTokens = allKwTokens.filter(t => !questionStems.has(stemToken(t)));
+  const targetTokens = nonQuestionTokens.length > 0 ? nonQuestionTokens : allKwTokens;
+
+  const uniqueTargets = [];
+  const seenStems = new Set();
+  for (const t of targetTokens) {
+    const st = stemToken(t);
+    if (!seenStems.has(st)) {
+      seenStems.add(st);
+      uniqueTargets.push(t);
+    }
+  }
+
+  if (uniqueTargets.length === 0) {
+    return { scoreAwarded: marks, matchedKeywords: [] };
+  }
+
+  const matchedTokens = uniqueTargets.filter(t => answerStems.has(stemToken(t)));
+  const ratio = Math.min(1, matchedTokens.length / uniqueTargets.length);
+  return {
+    scoreAwarded: Number((ratio * marks).toFixed(1)),
+    matchedKeywords: matchedTokens
+  };
+}
+
 // Public: Get all published assessments for direct candidate browsing
 const getPublicAssessments = async (req, res) => {
   try {
@@ -684,7 +784,7 @@ async function calculateAndFinalizeAttempt(attemptId, submissionType = 'submitte
 
   // Fetch all questions with expected keywords and question_type
   const [questions] = await pool.query(`
-    SELECT q.id AS question_id, q.marks, q.expected_keywords, q.explanation, q.question_type
+    SELECT q.id AS question_id, q.question_text, q.marks, q.expected_keywords, q.explanation, q.question_type
     FROM questions q
     WHERE q.assessment_id = ?
   `, [attempt.assessment_id]);
@@ -754,24 +854,12 @@ async function calculateAndFinalizeAttempt(attemptId, submissionType = 'submitte
         continue;
       }
 
-      const normAnswer = rawAnswer.toLowerCase();
-      const keywordList = (q.expected_keywords || '')
-        .split(',')
-        .map(k => k.trim().toLowerCase())
-        .filter(Boolean);
-
-      // Identify which keywords candidate included
-      const matchedKeywords = keywordList.filter(kw => normAnswer.includes(kw));
-
-      let scoreAwarded = 0;
-      if (keywordList.length > 0) {
-        const targetKeywordsCount = Math.min(3, Math.ceil(keywordList.length * 0.35));
-        const matchRatio = Math.min(1, matchedKeywords.length / Math.max(1, targetKeywordsCount));
-        scoreAwarded = Number((matchRatio * Number(q.marks)).toFixed(1));
-      } else {
-        // If no keywords specified, award full marks if answered
-        scoreAwarded = Number(q.marks);
-      }
+      const { scoreAwarded, matchedKeywords } = evaluateShortAnswer(
+        rawAnswer,
+        q.expected_keywords,
+        q.question_text,
+        q.marks
+      );
 
       if (scoreAwarded >= (Number(q.marks) * 0.5)) {
         correctCount++;
