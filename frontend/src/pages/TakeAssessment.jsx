@@ -31,16 +31,16 @@ const TakeAssessment = () => {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
-  // Candidate Details
-  const [name, setName] = useState(() => user?.name || localStorage.getItem('interviewpro_candidate_name') || '');
-  const [email, setEmail] = useState(() => user?.email || localStorage.getItem('interviewpro_candidate_email') || '');
-  const [phone, setPhone] = useState(() => user?.phone || localStorage.getItem('interviewpro_candidate_phone') || '');
+  // Candidate Details (never leak previous candidate's cached details when a user is logged in)
+  const [name, setName] = useState(() => user ? (user.name || '') : (localStorage.getItem('interviewpro_candidate_name') || ''));
+  const [email, setEmail] = useState(() => user ? (user.email || '') : (localStorage.getItem('interviewpro_candidate_email') || ''));
+  const [phone, setPhone] = useState(() => user ? (user.phone || '') : (localStorage.getItem('interviewpro_candidate_phone') || ''));
 
   useEffect(() => {
     if (user) {
-      if (user.name) setName(user.name);
-      if (user.email) setEmail(user.email);
-      if (user.phone) setPhone(user.phone);
+      setName(user.name || '');
+      setEmail(user.email || '');
+      setPhone(user.phone || '');
     }
   }, [user]);
 
@@ -53,28 +53,35 @@ const TakeAssessment = () => {
       setLoading(true);
       setError('');
 
-      let targetId = assessmentId;
-      try {
-        const publicRes = await api.get('/assessments/public');
-        if (publicRes.data.success && Array.isArray(publicRes.data.assessments)) {
-          setAvailableList(publicRes.data.assessments);
-          if (!targetId && publicRes.data.assessments.length > 0) {
-            targetId = publicRes.data.assessments[0].id;
-          }
-        }
-      } catch (e) {
-        console.warn('Could not fetch public assessments list', e);
-      }
+      if (assessmentId) {
+        // Fetch target assessment and public list in parallel instead of sequentially
+        const [directRes, publicRes] = await Promise.allSettled([
+          api.get(`/assessments/direct/${assessmentId}`),
+          api.get('/assessments/public')
+        ]);
 
-      if (!targetId) {
-        setError('No active assessment rounds are currently published.');
-        setLoading(false);
+        if (publicRes.status === 'fulfilled' && publicRes.value.data.success && Array.isArray(publicRes.value.data.assessments)) {
+          setAvailableList(publicRes.value.data.assessments);
+        }
+
+        if (directRes.status === 'fulfilled' && directRes.value.data.success) {
+          setAssessment(directRes.value.data.assessment);
+        } else {
+          setError('Assessment round not found or not currently published.');
+        }
         return;
       }
 
-      const res = await api.get(`/assessments/direct/${targetId}`);
-      if (res.data.success) {
-        setAssessment(res.data.assessment);
+      const publicRes = await api.get('/assessments/public');
+      if (publicRes.data.success && Array.isArray(publicRes.data.assessments) && publicRes.data.assessments.length > 0) {
+        setAvailableList(publicRes.data.assessments);
+        const firstId = publicRes.data.assessments[0].id;
+        const res = await api.get(`/assessments/direct/${firstId}`);
+        if (res.data.success) {
+          setAssessment(res.data.assessment);
+        }
+      } else {
+        setError('No active assessment rounds are currently published.');
       }
     } catch (err) {
       console.error('Error fetching assessment info:', err);
@@ -87,9 +94,9 @@ const TakeAssessment = () => {
   const handleStartDirect = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
 
-    const candidateName = (name || user?.name || '').trim();
-    const candidateEmail = (email || user?.email || '').trim();
-    const candidatePhone = (phone || user?.phone || '').trim();
+    const candidateName = (user ? user.name : name || '').trim();
+    const candidateEmail = (user ? user.email : email || '').trim();
+    const candidatePhone = (user ? (user.phone || '') : phone || '').trim();
 
     if (!candidateName || !candidateEmail) {
       setError('Please provide your name and email address to begin.');

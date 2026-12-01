@@ -13,11 +13,18 @@ export function AuthProvider({ children }) {
     }
   });
   const [token, setToken] = useState(() => localStorage.getItem('interviewpro_token'));
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('interviewpro_token') && !localStorage.getItem('interviewpro_user')));
+
+  const clearCachedCandidateFields = () => {
+    localStorage.removeItem('interviewpro_candidate_name');
+    localStorage.removeItem('interviewpro_candidate_email');
+    localStorage.removeItem('interviewpro_candidate_phone');
+  };
 
   const logout = useCallback(() => {
     localStorage.removeItem('interviewpro_token');
     localStorage.removeItem('interviewpro_user');
+    clearCachedCandidateFields();
     setToken(null);
     setUser(null);
   }, []);
@@ -25,6 +32,7 @@ export function AuthProvider({ children }) {
   const login = useCallback((authToken, userData) => {
     localStorage.setItem('interviewpro_token', authToken);
     localStorage.setItem('interviewpro_user', JSON.stringify(userData));
+    clearCachedCandidateFields();
     setToken(authToken);
     setUser(userData);
   }, []);
