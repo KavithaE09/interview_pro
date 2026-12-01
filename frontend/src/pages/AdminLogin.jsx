@@ -410,7 +410,7 @@ const AdminLogin = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. paidmediamanor@in"
+                  placeholder="e.g. sarah.admin@company.com"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   style={{

@@ -60,8 +60,7 @@ const AvailableAssessments = () => {
             style={{ height: '46px', maxWidth: '190px', objectFit: 'contain' }}
           />
           <div style={{ height: '24px', width: '1px', background: 'var(--border-light)' }}></div>
-          <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-main)' }}>InterviewPro</span>
-          <span className="badge badge-primary" style={{ marginLeft: '0.5rem', fontSize: '0.75rem', textTransform: 'uppercase' }}>
+         <span className="badge badge-primary" style={{ marginLeft: '0.5rem', fontSize: '0.75rem', textTransform: 'uppercase' }}>
             Candidate Portal
           </span>
         </div>

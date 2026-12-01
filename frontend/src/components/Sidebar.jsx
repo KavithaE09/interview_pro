@@ -7,7 +7,6 @@ import {
   FolderKanban,
   Users,
   Award,
-  LogOut,
   Video
 } from 'lucide-react';
 

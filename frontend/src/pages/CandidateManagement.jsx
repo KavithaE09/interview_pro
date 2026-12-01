@@ -163,7 +163,7 @@ const CandidateManagement = () => {
               <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
                 Candidate Management
               </h1>
-             
+                
             </div>
           </div>
 

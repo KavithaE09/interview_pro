@@ -126,7 +126,6 @@ const ConfirmSubmit = () => {
             style={{ height: '42px', maxWidth: '160px', objectFit: 'contain' }}
           />
           <div style={{ height: '20px', width: '1px', background: '#e2e8f0' }}></div>
-          <span style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>InterviewPro</span>
           <span style={{ padding: '0.2rem 0.55rem', borderRadius: '999px', fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', background: '#eef2ff', color: '#4f46e5', border: '1px solid #e0e7ff' }}>
             Assessment Portal
           </span>

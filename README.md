@@ -1,4 +1,4 @@
-# InterviewPro – Online MCQ Interview Assessment Platform
+# InterviewPro – Online Technical Interview Assessment Platform
 
 **InterviewPro** is a modern, responsive, full-stack web application designed specifically for conducting **Round 1 Multiple-Choice Question (MCQ) technical interviews**.
 

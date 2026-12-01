@@ -270,7 +270,6 @@ const AssessmentResults = ({ isAdminView = false }) => {
             />
             <div style={{ height: '24px', width: '1px', background: '#e2e8f0' }}></div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>InterviewPro</span>
               <span className="results-nav-portal-badge" style={{
                 display: 'inline-flex', alignItems: 'center', gap: '5px',
                 padding: '0.22rem 0.7rem', borderRadius: '999px', fontSize: '0.72rem',
@@ -448,7 +447,7 @@ const AssessmentResults = ({ isAdminView = false }) => {
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <Calendar size={13} /> Completed: {result.submittedAt ? new Date(result.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Today'}
                   </span>
-                  <span>Attempt ID: #{result.attemptId}</span>
+
                 </div>
               </div>
 
@@ -563,150 +562,8 @@ const AssessmentResults = ({ isAdminView = false }) => {
             </div>
           </div>
 
-          {/* 5 Balanced Metric Cards: Total, Correct, Incorrect, Unanswered, Time Taken */}
-          <div className="results-metric-grid" style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-            gap: '1rem',
-            marginBottom: '1.75rem'
-          }}>
-            {[
-              {
-                label: 'Total Questions',
-                value: result.totalQuestions,
-                subtext: 'Questions in test',
-                icon: <Layers size={20} />,
-                accentColor: '#4f46e5',
-                bgColor: '#eef2ff'
-              },
-              {
-                label: 'Correct Answers',
-                value: result.correctCount,
-                subtext: `${correctPct.toFixed(0)}% of total`,
-                icon: <CheckCircle2 size={20} />,
-                accentColor: '#059669',
-                bgColor: '#ecfdf5'
-              },
-              {
-                label: 'Incorrect Answers',
-                value: result.incorrectCount,
-                subtext: `${incorrectPct.toFixed(0)}% of total`,
-                icon: <XCircle size={20} />,
-                accentColor: '#dc2626',
-                bgColor: '#fef2f2'
-              },
-              {
-                label: 'Unanswered',
-                value: result.unansweredCount,
-                subtext: `${unansweredPct.toFixed(0)}% of total`,
-                icon: <HelpCircle size={20} />,
-                accentColor: '#d97706',
-                bgColor: '#fffbeb'
-              },
-              {
-                label: 'Time Taken',
-                value: formatDuration(result.timeTakenSeconds),
-                subtext: 'Session duration',
-                icon: <Clock size={20} />,
-                accentColor: '#0284c7',
-                bgColor: '#f0f9ff'
-              }
-            ].map((tile, i) => (
-              <div
-                key={i}
-                className="results-metric-card"
-                style={{
-                  background: '#ffffff',
-                  borderRadius: '16px',
-                  border: '1px solid #e2e8f0',
-                  borderTop: `3px solid ${tile.accentColor}`,
-                  padding: '1.15rem 1.25rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '1rem',
-                  boxShadow: '0 2px 8px -2px rgba(15,23,42,0.05)',
-                  transition: 'transform 0.15s, box-shadow 0.15s'
-                }}
-              >
-                <div style={{
-                  width: '44px', height: '44px', borderRadius: '12px',
-                  background: tile.bgColor, color: tile.accentColor,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0
-                }}>
-                  {tile.icon}
-                </div>
-                <div>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    {tile.label}
-                  </div>
-                  <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f172a', lineHeight: 1.2, margin: '2px 0' }}>
-                    {tile.value}
-                  </div>
-                  <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-                    {tile.subtext}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Visual Performance & Accuracy Distribution Bar */}
-          <div style={{
-            background: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0',
-            padding: '1.25rem 1.5rem', marginBottom: '1.75rem',
-            boxShadow: '0 1px 3px rgba(15,23,42,0.03)'
-          }}>
-            <div className="results-perf-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <BarChart3 size={18} color="#4f46e5" />
-                <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a' }}>Performance Distribution</span>
-              </div>
-              <div style={{ display: 'flex', gap: '1.25rem', fontSize: '0.8rem', color: '#64748b', flexWrap: 'wrap' }}>
-                <span>Completion: <strong style={{ color: '#0f172a' }}>{completionRate}</strong></span>
-                <span>•</span>
-                <span>Accuracy on Attempted: <strong style={{ color: '#0f172a' }}>{accuracyRate}</strong></span>
-              </div>
-            </div>
-
-            {/* Segmented Bar */}
-            <div style={{ height: '12px', borderRadius: '999px', background: '#f1f5f9', display: 'flex', overflow: 'hidden' }}>
-              {result.correctCount > 0 && (
-                <div
-                  style={{ width: `${correctPct}%`, background: '#10b981', transition: 'width 0.8s ease' }}
-                  title={`Correct: ${result.correctCount} (${correctPct.toFixed(0)}%)`}
-                />
-              )}
-              {result.incorrectCount > 0 && (
-                <div
-                  style={{ width: `${incorrectPct}%`, background: '#ef4444', transition: 'width 0.8s ease' }}
-                  title={`Incorrect: ${result.incorrectCount} (${incorrectPct.toFixed(0)}%)`}
-                />
-              )}
-              {result.unansweredCount > 0 && (
-                <div
-                  style={{ width: `${unansweredPct}%`, background: '#f59e0b', transition: 'width 0.8s ease' }}
-                  title={`Unanswered: ${result.unansweredCount} (${unansweredPct.toFixed(0)}%)`}
-                />
-              )}
-            </div>
-
-            {/* Legend */}
-            <div style={{ display: 'flex', gap: '1.5rem', marginTop: '0.85rem', fontSize: '0.78rem', color: '#64748b', flexWrap: 'wrap' }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }}></span>
-                Correct: <strong style={{ color: '#0f172a' }}>{result.correctCount}</strong> ({correctPct.toFixed(0)}%)
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444' }}></span>
-                Incorrect: <strong style={{ color: '#0f172a' }}>{result.incorrectCount}</strong> ({incorrectPct.toFixed(0)}%)
-              </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f59e0b' }}></span>
-                Unanswered: <strong style={{ color: '#0f172a' }}>{result.unansweredCount}</strong> ({unansweredPct.toFixed(0)}%)
-              </span>
-            </div>
-          </div>
+          
+          
 
           {/* Detailed Question Review Section with Filter Pills */}
           <div id="review-section">

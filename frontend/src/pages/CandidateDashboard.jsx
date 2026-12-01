@@ -12,11 +12,11 @@ import {
   FileCheck,
   ExternalLink,
   ChevronRight,
-  Sparkles,
+  
   FileText,
   AlertCircle,
   HelpCircle,
-  RotateCcw,
+  
   Layers,
   Globe
 } from 'lucide-react';
@@ -152,37 +152,8 @@ const CandidateDashboard = () => {
       <Navbar />
 
       <main style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.5rem 1rem' }}>
-        {/* Candidate Flow Stepper */}
-        <div className="dashboard-stepper" style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '1rem',
-          marginBottom: '2rem',
-          background: '#ffffff',
-          padding: '0.9rem 1.5rem',
-          borderRadius: '14px',
-          border: '1.5px solid var(--border-light, #e2e8f0)',
-          boxShadow: '0 2px 8px -2px rgba(15, 23, 42, 0.05)',
-          flexWrap: 'wrap'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 700, fontSize: '0.85rem' }}>
-            <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>✓</span>
-            <span>1. Candidate Login</span>
-          </div>
-          <div className="dashboard-stepper-divider" style={{ width: '32px', height: '2px', background: 'var(--primary, #4f46e5)' }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary, #4f46e5)', fontWeight: 800, fontSize: '0.85rem' }}>
-            <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eef2ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', border: '2px solid var(--primary, #4f46e5)' }}>2</span>
-            <span>2. Candidate Dashboard (Current)</span>
-          </div>
-          <div className="dashboard-stepper-divider" style={{ width: '32px', height: '2px', background: '#cbd5e1' }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b', fontWeight: 600, fontSize: '0.85rem' }}>
-            <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>3</span>
-            <span>3. Assessment Portal (Next Step)</span>
-          </div>
-        </div>
-
-        {/* Welcome Banner */}
+        
+      {/* Welcome Banner */}
         <div className="dashboard-welcome-banner" style={{
           background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%)',
           border: '1px solid rgba(79, 70, 229, 0.3)',
