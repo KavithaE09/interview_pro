@@ -328,40 +328,7 @@ const TakeAssessment = () => {
 
       {/* Main Content Area */}
       <main style={{ flex: 1, maxWidth: '1120px', width: '100%', margin: '2rem auto 3rem', padding: '0 1.5rem' }}>
-        
-        {/* Step Indicator Flow */}
-        <div className="take-test-stepper" style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '1rem',
-          marginBottom: '2rem',
-          background: '#ffffff',
-          padding: '0.9rem 1.5rem',
-          borderRadius: '14px',
-          border: '1.5px solid #e2e8f0',
-          boxShadow: '0 2px 8px -2px rgba(15, 23, 42, 0.05)',
-          flexWrap: 'wrap'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 700, fontSize: '0.85rem' }}>
-            <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>✓</span>
-            <span>1. Candidate Login</span>
-          </div>
-          <div className="take-test-stepper-divider" style={{ width: '32px', height: '2px', background: '#16a34a' }} />
-          <div
-            onClick={() => navigate('/candidate/dashboard')}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#16a34a', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}
-          >
-            <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem' }}>✓</span>
-            <span>2. Candidate Dashboard</span>
-          </div>
-          <div className="take-test-stepper-divider" style={{ width: '32px', height: '2px', background: '#4f46e5' }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#4f46e5', fontWeight: 800, fontSize: '0.85rem' }}>
-            <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: '#eef2ff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', border: '2px solid #4f46e5' }}>3</span>
-            <span>3. Assessment Portal (Active Step)</span>
-          </div>
-        </div>
-        
+  
         {/* Modern Assessment Header Hero Card */}
         <div style={{
           background: '#ffffff',
@@ -533,18 +500,7 @@ const TakeAssessment = () => {
             boxShadow: '0 2px 12px -2px rgba(15, 23, 42, 0.04)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem' }}>
-              <div style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                backgroundColor: '#eef2ff',
-                color: '#4f46e5',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <FileCheck2 size={18} />
-              </div>
+          
               <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                 Assessment Guidelines
               </h2>
@@ -602,30 +558,7 @@ const TakeAssessment = () => {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
-                <div style={{
-                  width: '24px',
-                  height: '24px',
-                  borderRadius: '50%',
-                  background: '#ecfdf5',
-                  color: '#059669',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  marginTop: '1px'
-                }}>3</div>
-                <div>
-                  <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1e293b', marginBottom: '2px' }}>
-                    Real-Time Question Autosave
-                  </div>
-                  <div style={{ fontSize: '0.825rem', color: '#64748b', lineHeight: 1.5 }}>
-                    Your responses are automatically synced and saved securely in real time. You can freely navigate back and forth across all questions using the question index.
-                  </div>
-                </div>
-              </div>
+             
 
               <div style={{ display: 'flex', gap: '0.85rem', alignItems: 'flex-start' }}>
                 <div style={{
@@ -641,7 +574,7 @@ const TakeAssessment = () => {
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   marginTop: '1px'
-                }}>4</div>
+                }}>3</div>
                 <div>
                   <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1e293b', marginBottom: '2px' }}>
                     Instant Evaluation & Score Breakdown
@@ -712,9 +645,7 @@ const TakeAssessment = () => {
                 <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0, letterSpacing: '-0.01em' }}>
                   Candidate Profile
                 </h3>
-                <p style={{ color: '#64748b', fontSize: '0.825rem', margin: '2px 0 0 0' }}>
-                  Step 3: Verification & Launch
-                </p>
+                
               </div>
             </div>
 
